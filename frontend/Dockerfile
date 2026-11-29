@@ -18,7 +18,7 @@ RUN pnpm build
 
 # --- Runtime ---------------------------------------------------------------------------------------
 # Official NGINX image that runs as a non-root user and listens on 8080.
-FROM nginx/nginx-unprivileged:1.30.8-alpine
+FROM nginx/nginx-unprivileged:1.31.10-alpine
 COPY nginx/default.conf /etc/nginx/conf.d/default.conf
 COPY nginx/security-headers.conf /etc/nginx/snippets/security-headers.conf
 COPY --from=build /app/dist/personal-finance/browser /usr/share/nginx/html
