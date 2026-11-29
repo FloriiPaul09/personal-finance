@@ -6,10 +6,14 @@ import { MatDialogHarness } from '@angular/material/dialog/testing';
 import { MatIconTestingModule } from '@angular/material/icon/testing';
 import { MatMenuHarness } from '@angular/material/menu/testing';
 import { MatSlideToggleHarness } from '@angular/material/slide-toggle/testing';
-import { MatSnackBarHarness } from '@angular/material/snack-bar/testing';
 import { provideRouter } from '@angular/router';
 import { AccountResponse } from '../../../core';
-import { anAccount, flushAccounts, provideApiHttpTesting } from '../../../core/testing';
+import {
+  anAccount,
+  flushAccounts,
+  provideApiHttpTesting,
+  snackBarHarness,
+} from '../../../core/testing';
 import { AccountsPage } from './accounts-page';
 
 describe('AccountsPage', () => {
@@ -134,7 +138,7 @@ describe('AccountsPage', () => {
     flushAccounts(backend, [card, { ...checking, isArchived: true }]);
     await fixture.whenStable();
 
-    const snackBar = await loader.getHarness(MatSnackBarHarness);
+    const snackBar = await snackBarHarness(loader);
     expect(await snackBar.getMessage()).toBe('Conto «Conto corrente» archiviato.');
     expect(rows()).toEqual(['Carta Carta di credito -80,00 €']);
 
@@ -158,7 +162,7 @@ describe('AccountsPage', () => {
     flushAccounts(backend, [checking, { ...old, isArchived: false }]);
     await fixture.whenStable();
 
-    expect(await (await loader.getHarness(MatSnackBarHarness)).getMessage()).toBe(
+    expect(await (await snackBarHarness(loader)).getMessage()).toBe(
       'Conto «Vecchio conto» ripristinato.',
     );
   });
