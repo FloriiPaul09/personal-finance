@@ -6,7 +6,6 @@ import { MatDialogHarness } from '@angular/material/dialog/testing';
 import { MatIconTestingModule } from '@angular/material/icon/testing';
 import { MatMenuHarness } from '@angular/material/menu/testing';
 import { MatSlideToggleHarness } from '@angular/material/slide-toggle/testing';
-import { MatSnackBarHarness } from '@angular/material/snack-bar/testing';
 import { MatTabNavBarHarness } from '@angular/material/tabs/testing';
 import { provideRouter } from '@angular/router';
 import { CategoryResponse } from '../../../core';
@@ -14,6 +13,7 @@ import {
   aCategory,
   flushCategories,
   provideApiHttpTesting,
+  snackBarHarness,
   someCategories,
 } from '../../../core/testing';
 import { CategoriesPage } from './categories-page';
@@ -148,7 +148,7 @@ describe('CategoriesPage', () => {
     flushCategories(backend, categories);
     await settle();
 
-    const snackBar = await loader.getHarness(MatSnackBarHarness);
+    const snackBar = await snackBarHarness(loader);
     expect(await snackBar.getMessage()).toBe('Categoria «Trasporti» archiviata.');
     await snackBar.dismissWithAction();
     backend.expectOne(`/api/categories/${trasporti.id}/unarchive`).flush(trasporti);
@@ -182,7 +182,7 @@ describe('CategoriesPage', () => {
     await settle();
     flushCategories(backend, [spesa, { ...casa, isArchived: false }, bollette]);
     await settle();
-    expect(await (await loader.getHarness(MatSnackBarHarness)).getMessage()).toBe(
+    expect(await (await snackBarHarness(loader)).getMessage()).toBe(
       'Categoria «Casa» ripristinata.',
     );
   });
@@ -204,9 +204,7 @@ describe('CategoriesPage', () => {
     await settle();
     flushCategories(backend, categories.slice(0, 6));
     await settle();
-    expect(await (await loader.getHarness(MatSnackBarHarness)).getMessage()).toBe(
-      'Categoria «Altro» eliminata.',
-    );
+    expect(await (await snackBarHarness(loader)).getMessage()).toBe('Categoria «Altro» eliminata.');
   });
 
   it('says when every category of the kind is archived, or when there is none', async () => {
