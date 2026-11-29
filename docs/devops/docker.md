@@ -95,7 +95,7 @@ Every response carries `X-Content-Type-Options: nosniff`, `X-Frame-Options: DENY
 
 ### Versions of the images
 
-Exact tags, updated by Dependabot (`docker` ecosystem, `backend/` and `frontend/`, minor and patch grouped). .NET and Node.js majors are excluded: they follow `global.json` and `.nvmrc` ([ADR-0031](../architecture/adr/0031-dependency-security.md)). The CI fails when the Dockerfiles drift: Node.js not the major of `.nvmrc`, .NET not the major of `global.json`, or a runtime older than the ASP.NET Core packages (merge the Docker update first).
+Exact tags, updated by Dependabot (`docker` ecosystem, `backend/` and `frontend/`, minor and patch grouped). .NET and Node.js majors are excluded: they follow `global.json` and `.nvmrc` ([ADR-0031](../architecture/adr/0031-dependency-security.md)). **nginx follows its stable branch**: an even minor (1.30) gets only fixes and a new stable branch comes each April, an odd minor (1.31) is mainline with new features and more frequent releases; security fixes come out for both. Dependabot proposes only patches of nginx (1.30.x; it had proposed 1.31.10, pull request #55, closed), and the next stable branch (1.32, April 2027) is adopted by hand. The CI fails when the Dockerfiles drift: Node.js not the major of `.nvmrc`, .NET not the major of `global.json`, a runtime older than the ASP.NET Core packages (merge the Docker update first), or nginx on an odd (mainline) minor.
 
 ## Decisions
 
@@ -106,6 +106,7 @@ Exact tags, updated by Dependabot (`docker` ecosystem, `backend/` and `frontend/
 | Compose as the single source of the version | One line to change, understood by Dependabot | [ADR-0008](../architecture/adr/0008-local-development-environment.md) |
 | `compose.app.yaml` next to `compose.yaml`, selected by `COMPOSE_FILE` in `.env`; secrets required there; database port not published | Development unchanged without `.env`; an instance cannot start without its secrets | [ADR-0032](../architecture/adr/0032-container-images.md) |
 | API on `aspnet` chiseled-extra, frontend on `nginx-unprivileged`, exact tags | Minimal attack surface, no root, same text behavior as the tests | [ADR-0032](../architecture/adr/0032-container-images.md) |
+| nginx on the stable branch (even minor), only its patches from Dependabot | Fixes without new features to verify; the next stable branch once a year, by hand | — |
 | `compose.yaml` instead of `docker-compose.yml` | File name preferred by the Compose specification | — |
 
 ## Tests
@@ -132,4 +133,4 @@ Exact tags, updated by Dependabot (`docker` ecosystem, `backend/` and `frontend/
 - Upgrade path to PostgreSQL 19 (released 2026-11-19) when useful; PostgreSQL 18 is supported until November 2030, so it is not required before then.
 
 ---
-_Last updated: 2026-11-28_
+_Last updated: 2026-11-29_

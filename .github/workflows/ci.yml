@@ -189,6 +189,7 @@ jobs:
 
       # The images must follow the toolchain of the repository: Node.js of .nvmrc, the .NET major of
       # global.json, and a runtime at least as new as the ASP.NET Core packages the API is built with.
+      # nginx stays on a stable branch (even minor, e.g. 1.30): odd minors are mainline.
       - name: Check the versions in the Dockerfiles
         run: |
           node_major="$(cat frontend/.nvmrc)"
@@ -205,7 +206,12 @@ jobs:
             echo "::error file=backend/Dockerfile::runtime ${runtime} is older than the ASP.NET Core packages ${packages}: merge the Docker update first"
             exit 1
           fi
-          echo "Node.js ${node_major}, .NET ${dotnet_major}, runtime ${runtime} >= packages ${packages}"
+          nginx="$(grep -oP '^FROM nginx/nginx-unprivileged:\K[0-9.]+' frontend/Dockerfile)"
+          if [ $(( $(cut -d. -f2 <<<"$nginx") % 2 )) -ne 0 ]; then
+            echo "::error file=frontend/Dockerfile::nginx ${nginx} is a mainline release: use the stable branch (even minor)"
+            exit 1
+          fi
+          echo "Node.js ${node_major}, .NET ${dotnet_major}, runtime ${runtime} >= packages ${packages}, nginx ${nginx} stable"
 
       - uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
 
