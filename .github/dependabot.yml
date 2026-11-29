@@ -105,6 +105,10 @@ updates:
       # Node.js follows frontend/.nvmrc (checked in CI): a new major is changed by hand.
       - dependency-name: node
         update-types: [version-update:semver-major]
+      # nginx: only patches of the stable branch (even minor, 1.30.x). Odd minors are mainline,
+      # and the next stable branch (each April) is adopted by hand (checked in CI).
+      - dependency-name: "nginx/nginx-unprivileged"
+        update-types: [version-update:semver-minor, version-update:semver-major]
 
   # --- Pull request title check (.github/commitlint) ---
   - package-ecosystem: npm
