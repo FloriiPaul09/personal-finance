@@ -5,7 +5,7 @@
 
 # --- Build -----------------------------------------------------------------------------------------
 # Same Node.js major as .nvmrc (checked in CI); Dependabot updates the patch.
-FROM node:26.13.1-trixie-slim AS build
+FROM node:26.14.0-trixie-slim AS build
 WORKDIR /app
 
 # pnpm at the version of "packageManager" (Corepack is not bundled with Node.js 25 and later).
