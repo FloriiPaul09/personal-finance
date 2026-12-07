@@ -36,7 +36,7 @@ Every job runs on `ubuntu-24.04`, which has Docker. A new push to a pull request
 | `frontend` | Lint with module boundaries, unit tests with coverage, production build (bundle budget) | in `frontend/`: `pnpm lint`, `pnpm test:coverage`, `pnpm build` | ~1 min |
 | `api-contract` | The committed OpenAPI snapshot and `schema.ts` match the API | in `backend/`: `dotnet build src/Api -p:OpenApiGenerateDocuments=true`; in `frontend/`: `pnpm api:types --file ../backend/artifacts/openapi/openapi.json`; `git diff --exit-code` on both files | ~1 min |
 | `e2e` | Playwright on the real stack, phone and desktop | `docker compose up --detach --wait db`, `dotnet build src/Api`, `pnpm exec playwright install --with-deps chromium`, `pnpm e2e` | ~3 min |
-| `images` | The images of `compose.app.yaml` ([docker.md](docker.md)): versions in the Dockerfiles follow `.nvmrc`, `global.json` and the ASP.NET Core packages; both images built (layers in the GitHub Actions cache); stack started with `.env.example` and test values; smoke test through nginx; database port not published | `docker/build-push-action` ×2, `docker compose up --wait`, `bash .github/scripts/smoke-test.sh http://127.0.0.1:8080` | ~4 min (first run), less with the cache |
+| `images` | The images of `compose.app.yaml` ([docker.md](docker.md)): versions in the Dockerfiles follow `.nvmrc`, `global.json` and the ASP.NET Core packages, nginx on a stable (even) minor; both images built (layers in the GitHub Actions cache); stack started with `.env.example` and test values; smoke test through nginx; database port not published | `docker/build-push-action` ×2, `docker compose up --wait`, `bash .github/scripts/smoke-test.sh http://127.0.0.1:8080` | ~4 min (first run), less with the cache |
 | `dependency-review` | Pull requests only: no dependency added or changed with a known vulnerability of moderate severity or more (npm, NuGet, GitHub Actions; runtime, development and unknown scopes) | `actions/dependency-review-action`, reading the dependency graph of GitHub | seconds |
 | `compose` | `compose.yaml` is valid without `.env` and with every variable of `.env.example` | `docker compose config --quiet` twice | seconds |
 | `coverage` | One report for backend and frontend in the run summary | ReportGenerator on the artifacts of `backend` and `frontend` | < 1 min |
@@ -77,7 +77,8 @@ With squash merge the title becomes the commit on `main` ([ADR-0009](../architec
 - types: `feat`, `fix`, `test`, `refactor`, `docs`, `chore`, `perf`, `build`, `ci`;
 - scope required: an area (`backend`, `frontend`, `devops`, `docs`) or `backend/<module>` / `frontend/<module>` with a backend module (`accounts`, `auth`, `budgets`, `categories`, `dashboard`, `transactions`, `transfers`). A custom rule matches the whole scope, because commitlint's `scope-enum` splits scopes at `/` and would accept `accounts/backend`;
 - the description starts in lower case — a custom rule replaces `subject-case` of `config-conventional` to allow one exception: Dependabot writes NuGet titles as `Bump X from 1 to 2` with a capital B, and that cannot be configured;
-- the other rules of Conventional Commits (at most 100 characters).
+- at most 100 characters — a custom rule replaces `header-max-length` of `config-conventional` with the same exception: Dependabot names images and folders in full (`chore(devops): Bump nginx/nginx-unprivileged from 1.30.8-alpine to 1.31.10-alpine in /frontend in the images group across 1 directory`, 133 characters; `mcr.microsoft.com/dotnet/aspnet` tags are longer still), so its `Bump …` titles have no limit;
+- the other rules of Conventional Commits.
 
 Try a title locally, from `.github/commitlint/` after `pnpm install`:
 
@@ -126,6 +127,7 @@ The ruleset `Main` (Settings → Rules → Rulesets) requires **two checks**, bo
 
 - The workflows are checked with [actionlint](https://github.com/rhysd/actionlint) before each change (`pip install actionlint-py`, then `actionlint .github/workflows/*.yml`).
 - The commitlint configuration was run on every title of `main` before this check existed: all pass except one written before the convention (`Docs/database design`); wrong scopes (`accounts/backend`, `devops/accounts`), a missing scope, unknown types and capitalized types fail.
+- Missed at first, twice: the first Docker pull request of Dependabot (#55) failed `pr-title` on its length (133 characters); titles checked after the fix: that one and a `Bump` title of 58 characters pass, a hand-written title of 114 characters and a `bump …` title of 120 characters still fail.
 - Missed at first: Dependabot's NuGet titles start with `Bump` (capital B), which `subject-case` refused, so its pull requests would have stayed blocked once `pr-title` was required. Found on the open Dependabot pull requests right after the merge; the exception is tested on their titles, and `Add …` / `ADD …` written by hand still fail.
 - The pipeline checks itself: the pull request that added it (#43) passed all its jobs on the first run — 653 backend tests (integration tests on Testcontainers included), 522 Vitest tests, 54 end-to-end tests passed and 5 skipped on purpose, contract without differences. Building the backend as the CI does (`CI=true`) found a real problem while writing it: `TestAuthenticationHandler.Scheme` hid a member of the base class (`CS0108`), a warning locally and an error in CI; the constant is now `SchemeName`.
 - Coverage with static instrumentation made `Architecture.Tests` fail (the Infrastructure assembly, rewritten on disk, appeared to depend on the Api assembly); with `tests/coverage.config.xml` the architecture tests pass with coverage on.
@@ -146,4 +148,4 @@ The ruleset `Main` (Settings → Rules → Rulesets) requires **two checks**, bo
 - Next DevOps blocks: exposure and backups, release workflow from tags ([README.md](README.md#to-do--open-questions)).
 
 ---
-_Last updated: 2026-11-28_
+_Last updated: 2026-11-29_
