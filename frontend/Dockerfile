@@ -5,7 +5,7 @@
 
 # --- Build -----------------------------------------------------------------------------------------
 # Same Node.js major as .nvmrc (checked in CI); Dependabot updates the patch.
-FROM node:26.13.1-trixie-slim AS build
+FROM node:26.14.0-trixie-slim AS build
 WORKDIR /app
 
 # pnpm at the version of "packageManager" (Corepack is not bundled with Node.js 25 and later).
@@ -18,7 +18,7 @@ RUN pnpm build
 
 # --- Runtime ---------------------------------------------------------------------------------------
 # Official NGINX image that runs as a non-root user and listens on 8080.
-FROM nginx/nginx-unprivileged:1.30.8-alpine
+FROM nginx/nginx-unprivileged:1.31.9-alpine
 COPY nginx/default.conf /etc/nginx/conf.d/default.conf
 COPY nginx/security-headers.conf /etc/nginx/snippets/security-headers.conf
 COPY --from=build /app/dist/personal-finance/browser /usr/share/nginx/html
