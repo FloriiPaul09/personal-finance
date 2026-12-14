@@ -6,7 +6,7 @@
 # Dependabot updates them. A new .NET major is one planned change with its ADR (ADR-0031).
 
 # --- Build -----------------------------------------------------------------------------------------
-FROM mcr.microsoft.com/dotnet/sdk:10.0.404-noble AS build
+FROM mcr.microsoft.com/dotnet/sdk:10.0.405-noble AS build
 WORKDIR /src
 
 # Restore first, from the project files only, so the layer is reused while dependencies do not change.
@@ -24,7 +24,7 @@ RUN dotnet publish src/Api/PersonalFinance.Api.csproj \
 # --- Runtime ---------------------------------------------------------------------------------------
 # Ubuntu chiseled ("distroless"): no shell, no package manager, a non-root user (app, UID 1654).
 # "extra" adds ICU and time zone data, so text behaves as in the tests (no invariant globalization).
-FROM mcr.microsoft.com/dotnet/aspnet:10.0.15-noble-chiseled-extra
+FROM mcr.microsoft.com/dotnet/aspnet:10.0.16-noble-chiseled-extra
 WORKDIR /app
 COPY --from=build /app .
 
